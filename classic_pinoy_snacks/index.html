@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Classic Pinoy Snacks Order</title>
+  <style>
+    :root {
+      --c1: #4E56C0;
+      --c2: #9B5DE0;
+      --c3: #D78FEE;
+      --c4: #FDCFFA;
+    }
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      background: var(--c4);
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      color: var(--c1);
+      text-align: center;
+    }
+    p {
+      text-align: center;
+      color: #333;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+      border: 2px solid var(--c3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+    }
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .card h2 {
+      margin: 12px 0 4px;
+      font-size: 18px;
+      color: var(--c2);
+    }
+    .price {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--c1);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-top: 8px;
+      color: #333;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--c2);
+      margin-top: 6px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--c1);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: var(--c2);
+    }
+    .result {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--c4);
+      border: 1px solid var(--c3);
+    }
+    .error { color: #b00020; }
+    .success { color: var(--c1); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Classic Pinoy Snacks. Place an Order</h1>
+    <p><b>Choose a snack then enter cash and quantity, then press <strong>Buy</strong>. The system will process your order.</b></p>
+
+    <div class="grid">
+      <div class="card">
+        <img src="lumpiang_shanghai.jpg" alt="Lumpia Shanghai">
+        <h2>Lumpia Shanghai</h2>
+        <div class="price">Price: ₱50 per-pack</div>
+        <form data-item="Lumpia Shanghai" data-price="50">
+          <label>Cash (₱)
+            <input type="number" name="cash" min="0" step="0.01" placeholder="Enter cash amount">
+          </label>
+          <label>Quantity
+            <input type="number" name="quantity" min="1" step="1" placeholder="Enter quantity">
+          </label>
+          <button type="submit">Buy</button>
+          <div class="result" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <img src="maam_inasal_crackers.jpg" alt="Ma'am Inasal Ulam Crackers">
+        <h2>Ma'am Inasal Ulam Crackers</h2>
+        <div class="price">Price: ₱32 per-pack</div>
+        <form data-item="Ma'am Inasal Ulam Crackers" data-price="32">
+          <label>Cash (₱)
+            <input type="number" name="cash" min="0" step="0.01" placeholder="Enter cash amount">
+          </label>
+          <label>Quantity
+            <input type="number" name="quantity" min="1" step="1" placeholder="Enter quantity">
+          </label>
+          <button type="submit">Buy</button>
+          <div class="result" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <img src="sizzling_bangus_fish_crackers.jpg" alt="Sizzling Bangus">
+        <h2>Sizzling Bangus (Onion & Garlic)</h2>
+        <div class="price">Price: ₱40 per-pack</div>
+        <form data-item="Sizzling Bangus (Onion & Garlic)" data-price="40">
+          <label>Cash (₱)
+            <input type="number" name="cash" min="0" step="0.01" placeholder="Enter cash amount">
+          </label>
+          <label>Quantity
+            <input type="number" name="quantity" min="1" step="1" placeholder="Enter quantity">
+          </label>
+          <button type="submit">Buy</button>
+          <div class="result" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('form[data-item]').forEach(form => {
+      const resultEl = form.querySelector('.result');
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        resultEl.textContent = 'Processing...';
+
+        const item = form.dataset.item;
+        const price = parseFloat(form.dataset.price);
+        const cash = form.querySelector('[name="cash"]').value.trim();
+        const quantity = form.querySelector('[name="quantity"]').value.trim();
+
+        if (!cash || !quantity) {
+          resultEl.innerHTML = '<span class="error">Please fill both fields.</span>';
+          return;
+        }
+
+        const payload = { item, price, cash: Number(cash), quantity: Number(quantity) };
+        try {
+          const res = await fetch('api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.success) {
+            resultEl.innerHTML = `<div class="success">✅ ${data.message}<br><strong>Change:</strong> ₱${data.change.toFixed(2)}</div>`;
+          } else {
+            resultEl.innerHTML = `<div class="error">❌ ${data.message}</div>`;
+          }
+        } catch (err) {
+          resultEl.innerHTML = `<div class="error">⚠️ Network error: ${err.message}</div>`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
